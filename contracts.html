@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>العقود</title>
+
+  <!-- نفس CSS تبع النظام -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar__brand">
+      <div class="sidebar__title">المركز التعليمي</div>
+      <div class="sidebar__subtitle">نظام المحاسبة</div>
+    </div>
+
+    <nav class="sidebar__nav">
+      <a class='navItem' href='/meccfo/'>
+        <span class="navItem__icon">💼</span>
+        <span class="navItem__label">الصندوق</span>
+      </a>
+
+      <a class='navItem navItem--active' href='/meccfo/contracts'>
+        <span class="navItem__icon">📄</span>
+        <span class="navItem__label">العقود</span>
+      </a>
+    </nav>
+
+    <div class="sidebar__footer">v1.0</div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- Header -->
+    <header class="header">
+      <div>
+        <h1 class="header__title">العقود</h1>
+        <p class="header__subtitle">
+          ملخص المبيعات، حصة الشركاء، وصافي الربح
+        </p>
+      </div>
+    </header>
+
+    <!-- Summary Cards -->
+    <section class="cards">
+      <div class="card">
+        <div class="card__label">إجمالي المبيعات</div>
+        <div class="card__value" id="sumTotal">0</div>
+      </div>
+
+      <div class="card">
+        <div class="card__label">إجمالي حصة الشركاء</div>
+        <div class="card__value card__value--expense" id="sumPartners">0</div>
+      </div>
+
+      <div class="card">
+        <div class="card__label">صافي ربحك</div>
+        <div class="card__value card__value--income" id="sumNet">0</div>
+      </div>
+    </section>
+
+    <!-- Table -->
+    <section class="panel">
+      <div class="panel__head">
+        <div class="panel__title">تفصيل العقود حسب التصنيف</div>
+      </div>
+
+      <div class="tableWrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>التصنيف</th>
+              <th>إجمالي المبيعات</th>
+              <th>نوع العقد</th>
+              <th>القيمة</th>
+              <th>حصة الشريك</th>
+              <th class="thRight">صافي ربحك</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="contracts.js"></script>
+</body>
+</html>

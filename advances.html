@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>السلف</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar__brand">
+      <div class="sidebar__title">المركز التعليمي</div>
+      <div class="sidebar__subtitle">نظام المحاسبة</div>
+    </div>
+
+    <nav class="sidebar__nav">
+      <a class='navItem' href='/meccfo/'>
+        <span class="navItem__icon">💼</span>
+        <span class="navItem__label">الصندوق</span>
+      </a>
+      <a class='navItem navItem--active' href='/meccfo/advances'>
+        <span class="navItem__icon">🤝</span>
+        <span class="navItem__label">السلف</span>
+      </a>
+    </nav>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- Header -->
+    <header class="header">
+      <div>
+        <h1 class="header__title">السلف</h1>
+        <p class="header__subtitle">إدارة السلف وسجل الدفعات</p>
+      </div>
+      <button class="btn btn--primary" id="btnAddAdvance">+ إضافة سلفة</button>
+    </header>
+
+    <!-- Summary -->
+    <section class="cards">
+      <div class="card">
+        <div class="card__label">إجمالي السلف</div>
+        <div class="card__value" id="sumAdvances">0</div>
+      </div>
+      <div class="card">
+        <div class="card__label">إجمالي المدفوع</div>
+        <div class="card__value card__value--expense" id="sumPaid">0</div>
+      </div>
+      <div class="card">
+        <div class="card__label">المتبقي</div>
+        <div class="card__value card__value--income" id="sumRemaining">0</div>
+      </div>
+    </section>
+
+    <!-- Advances Table -->
+    <section class="panel">
+      <div class="panel__head">
+        <div class="panel__title">قائمة السلف</div>
+      </div>
+
+      <div class="tableWrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>الاسم</th>
+              <th>قيمة السلفة</th>
+              <th>المدفوع</th>
+              <th>المتبقي</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="advancesTbody">
+            <!-- advances injected -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Details Panel -->
+    <section class="panel hidden" id="detailsPanel">
+      <div class="panel__head">
+        <div class="panel__title" id="detailsTitle"></div>
+        <button class="btn btn--ghost" id="closeDetails">إغلاق</button>
+      </div>
+
+      <div class="panel__body">
+        <p class="muted" id="detailsInfo"></p>
+
+        <button class="btn btn--primary" id="btnAddPayment">
+          + إضافة دفعة
+        </button>
+
+        <div class="tableWrap" style="margin-top:12px">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>التاريخ</th>
+                <th>المبلغ</th>
+                <th>ملاحظة</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="paymentsTbody">
+              <!-- payments injected -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Modal: Add Advance -->
+<div class="modal hidden" id="advanceModal">
+  <div class="modal__backdrop"></div>
+  <div class="modal__dialog">
+    <div class="modal__head">
+      <div class="modal__title">إضافة سلفة</div>
+      <button class="iconBtn" id="closeAdvanceModal">✕</button>
+    </div>
+
+    <div class="modal__body">
+      <form id="advanceForm" class="form">
+        <div class="grid">
+          <div class="field field--full">
+            <label class="label">اسم الشخص</label>
+            <input class="input" id="advPerson" required>
+          </div>
+
+          <div class="field">
+            <label class="label">التاريخ</label>
+            <input class="input" type="date" id="advDate" required>
+          </div>
+
+          <div class="field">
+            <label class="label">المبلغ</label>
+            <input class="input" type="number" id="advAmount" required>
+          </div>
+
+          <div class="field field--full">
+            <label class="label">ملاحظة</label>
+            <input class="input" id="advNote">
+          </div>
+        </div>
+
+        <div class="form__actions">
+          <button class="btn btn--primary" type="submit">
+            حفظ السلفة
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Add Payment -->
+<div class="modal hidden" id="paymentModal">
+  <div class="modal__backdrop"></div>
+  <div class="modal__dialog">
+    <div class="modal__head">
+      <div class="modal__title">إضافة دفعة</div>
+      <button class="iconBtn" id="closePaymentModal">✕</button>
+    </div>
+
+    <div class="modal__body">
+      <form id="paymentForm" class="form">
+        <div class="grid">
+          <div class="field">
+            <label class="label">التاريخ</label>
+            <input class="input" type="date" id="payDate" required>
+          </div>
+
+          <div class="field">
+            <label class="label">المبلغ</label>
+            <input class="input" type="number" id="payAmount" required>
+          </div>
+
+          <div class="field field--full">
+            <label class="label">ملاحظة</label>
+            <input class="input" id="payNote">
+          </div>
+        </div>
+
+        <div class="form__actions">
+          <button class="btn btn--primary" type="submit">
+            حفظ الدفعة
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="advances.js"></script>
+
+</body>
+</html>

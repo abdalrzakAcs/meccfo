@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>الرواتب والأجور</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* إضافات خفيفة للرواتب */
+    .rowActions { display:flex; gap:8px; justify-content:flex-start; flex-wrap:wrap; }
+    .btn--danger{ background:#ef4444; border-color:#ef4444; color:#fff; }
+    .btn--danger:hover{ filter: brightness(.95); }
+    .btn--success{ background:#22c55e; border-color:#22c55e; color:#fff; }
+    .btn--success:hover{ filter: brightness(.95); }
+    .pill{
+      display:inline-flex; align-items:center; gap:6px;
+      padding:6px 10px; border-radius:999px; font-size:12px;
+      border:1px solid var(--border); background:#fff;
+    }
+    .pill--planned{ background:#fff7ed; border-color:#fed7aa; color:#7c2d12; }
+    .pill--paid{ background:#f0fdf4; border-color:#bbf7d0; color:#166534; }
+    .twoCol{
+      display:grid; grid-template-columns: 1fr 1fr; gap:12px;
+    }
+    @media (max-width: 760px){
+      .twoCol{ grid-template-columns: 1fr; }
+    }
+    .panel__head .panel__title small{ color: var(--muted); font-weight:600; }
+    .table td{ white-space: nowrap; }
+    .table td.descCell{ white-space: normal; min-width: 220px; }
+  </style>
+</head>
+<body>
+  <div id="topNotice" class="notice hidden">
+    <div class="notice__icon">!</div>
+    <div class="notice__text" id="topNoticeText"></div>
+    <button class="notice__btn" id="topNoticeClose" type="button">إغلاق</button>
+  </div>
+
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar__brand">
+        <div class="sidebar__title">المركز التعليمي</div>
+        <div class="sidebar__subtitle">إدارة الرواتب</div>
+      </div>
+
+      <nav class="sidebar__nav">
+        <a class='navItem' href='/meccfo/'>
+          <span class="navItem__icon">💼</span>
+          <span class="navItem__label">الصندوق</span>
+        </a>
+        <a class='navItem navItem--active' href='/meccfo/payroll'>
+          <span class="navItem__icon">👥</span>
+          <span class="navItem__label">الرواتب والأجور</span>
+        </a>
+      </nav>
+
+      <div class="sidebar__footer">
+        <div class="sidebar__version">v1.0</div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <header class="header">
+        <div class="header__left">
+          <h1 class="header__title">الرواتب والأجور</h1>
+          <p class="header__subtitle">خطة رواتب الشهر القادم + تسجيل الدفع + إدخال سريع</p>
+        </div>
+
+        <div class="header__actions">
+          <button class="btn btn--ghost" id="btnRefresh" type="button">تحديث</button>
+          <button class="btn btn--primary" id="btnAddMonthlyPayroll" type="button">
+  + إضافة راتب شهري
+</button>
+
+<button class="btn btn--ghost" id="btnAddHourlyTask" type="button">
+  + إضافة ساعات / تاسك
+</button>
+
+          <button class="btn btn--ghost" id="btnAddEmployee" type="button">+ إضافة موظف</button>
+        </div>
+      </header>
+
+      <!-- Controls -->
+      <section class="panel">
+        <div class="panel__head">
+          <div class="panel__title">
+            إعدادات الشهر
+            <small>— اختر الشهر ثم اعرض/ولّد الرواتب</small>
+          </div>
+          <div class="rowActions">
+            <span class="panel__tag" id="employeesCount">0 موظف</span>
+            <span class="panel__tag" id="payrollCount">0 راتب</span>
+          </div>
+        </div>
+
+        <div class="panel__foot">
+          <div class="twoCol">
+            <div class="field">
+              <label class="label">الشهر (YYYY-MM)</label>
+              <input class="input" id="monthInput" placeholder="مثال: 2026-02" />
+              <div class="muted" style="margin-top:6px;">
+                تلميح: اضغط زر “الشهر القادم” لتعبئة الحقل تلقائيًا.
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="label">إجراءات</label>
+              <div class="rowActions">
+                <button class="btn btn--ghost" id="btnNextMonth" type="button">الشهر القادم</button>
+                <button class="btn btn--primary" id="btnLoadMonth" type="button">عرض رواتب هذا الشهر</button>
+                <button class="btn btn--success" id="btnGenerateMonth" type="button">توليد الرواتب تلقائيًا</button>
+              </div>
+              <div class="muted" style="margin-top:6px;">
+                “توليد” = إنشاء رواتب planned لكل موظف نشط إذا لم تكن موجودة.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Summary Cards -->
+      <section class="cards">
+        <div class="card">
+          <div class="card__meta">
+            <div class="card__label">إجمالي رواتب مخطط دفعها (Planned)</div>
+            <div class="card__hint" title="مجموع الرواتب التي لم تُدفع بعد لهذا الشهر">ⓘ</div>
+          </div>
+          <div class="card__value card__value--expense" id="sumPlanned">0 ل.س</div>
+        </div>
+
+        <div class="card">
+          <div class="card__meta">
+            <div class="card__label">إجمالي رواتب مدفوعة (Paid)</div>
+            <div class="card__hint" title="مجموع الرواتب التي تم دفعها لهذا الشهر">ⓘ</div>
+          </div>
+          <div class="card__value card__value--income" id="sumPaid">0 ل.س</div>
+        </div>
+
+        <div class="card">
+          <div class="card__meta">
+            <div class="card__label">المتبقي للدفع</div>
+            <div class="card__hint" title="Planned - Paid (على مستوى هذا الشهر)">ⓘ</div>
+          </div>
+          <div class="card__value" id="remaining">0 ل.س</div>
+        </div>
+      </section>
+
+      <!-- Payroll Table -->
+      <section class="panel">
+        <div class="panel__head">
+          <div class="panel__title">قائمة الرواتب</div>
+          <div class="rowActions">
+            <select id="filterStatus" class="select" style="min-width:180px;">
+              <option value="all">كل الحالات</option>
+              <option value="planned">غير مدفوع (planned)</option>
+              <option value="paid">مدفوع (paid)</option>
+            </select>
+            <input id="searchInput" class="input" style="min-width:260px;" type="search" placeholder="بحث باسم الموظف أو الدور..." />
+          </div>
+        </div>
+
+        <div class="tableWrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>الموظف</th>
+                <th>الدور</th>
+                <th>الشهر</th>
+                <th>الحالة</th>
+                <th class="thRight">المبلغ</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="payrollTbody"></tbody>
+          </table>
+        </div>
+
+        <div class="panel__foot">
+          <div class="muted" id="dataStatus">جاهز.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: Add/Update Payroll (ساعات/تاسك) -->
+<div class="modal hidden" id="modalPayroll">
+  <div class="modal__backdrop" data-close="true"></div>
+  <div class="modal__dialog">
+    <div class="modal__head">
+      <div class="modal__title" id="payrollModalTitle">إضافة ساعات / تاسك</div>
+      <button class="iconBtn" id="payrollModalClose" type="button" title="إغلاق">✕</button>
+    </div>
+    <div class="modal__body">
+      <form id="payrollForm" class="form">
+        <div class="grid">
+          <!-- حقل الموظف -->
+          <div class="field field--full">
+            <label class="label">الموظف</label>
+            <select class="select" id="employeeSelect" required></select>
+            <div class="muted" style="margin-top:6px;">إذا لم تجد الموظف، اضغط “إضافة موظف” من أعلى الصفحة.</div>
+          </div>
+          <!-- حقل الشهر -->
+          <div class="field">
+            <label class="label">التاريخ (YYYY-MM-DD)</label>
+            <input class="input" id="payrollMonth" type="date" required />
+          </div>
+          <!-- حقل عدد الساعات -->
+          <div class="field">
+            <label class="label">عدد الساعات</label>
+            <input class="input" id="payrollHours" type="number" min="0" step="0.1" required />
+          </div>
+          <!-- حقل سعر الساعة -->
+          <div class="field">
+            <label class="label">سعر الساعة (ل.س)</label>
+            <input class="input" id="payrollRate" type="number" min="0" step="1" required />
+          </div>
+          <!-- حقل الوصف -->
+          <div class="field field--full">
+            <label class="label">الوصف (اختياري)</label>
+            <input class="input" id="payrollNote" placeholder="مثال: مهمة محددة، تدريب..." />
+          </div>
+          <!-- حساب المبلغ الإجمالي -->
+          <div class="field">
+            <label class="label">المبلغ الإجمالي</label>
+            <input class="input" id="payrollAmount" type="text" readonly />
+          </div>
+        </div>
+        <div class="form__actions">
+          <button class="btn btn--ghost" type="button" id="payrollCancel">إلغاء</button>
+          <button class="btn btn--primary" type="submit">حفظ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+  <!-- Modal: Add Employee -->
+  <div class="modal hidden" id="modalEmployee">
+    <div class="modal__backdrop" data-close="true"></div>
+    <div class="modal__dialog">
+      <div class="modal__head">
+        <div class="modal__title">إضافة موظف</div>
+        <button class="iconBtn" id="employeeModalClose" type="button" title="إغلاق">✕</button>
+      </div>
+
+      <div class="modal__body">
+        <form id="employeeForm" class="form">
+          <div class="grid">
+            <div class="field">
+              <label class="label">الاسم الكامل</label>
+              <input class="input" id="empName" required />
+            </div>
+
+            <div class="field">
+              <label class="label">الدور/الوظيفة</label>
+              <input class="input" id="empRole" placeholder="مثال: محاسب، مراقب، مدرس..." />
+            </div>
+
+            <div class="field">
+              <label class="label">نوع الراتب</label>
+              <select class="select" id="empSalaryType">
+                <option value="monthly">شهري</option>
+                <option value="hourly">بالساعة</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="label">الراتب الأساسي (ل.س)</label>
+              <input class="input" id="empBaseSalary" type="number" min="0" step="1" required />
+            </div>
+          </div>
+
+          <div class="form__actions">
+            <button class="btn btn--ghost" type="button" id="employeeCancel">إلغاء</button>
+            <button class="btn btn--primary" type="submit">حفظ الموظف</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="payroll.js"></script>
+</body>
+</html>

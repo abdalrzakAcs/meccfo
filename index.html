@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>نظام محاسبة - الصندوق</title>
+  <link rel="stylesheet" href="styles.css" />
+
+  <style>
+    /* تحسين عرض الصناديق */
+    .cash-boxes {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 16px;
+      margin: 16px 0;
+    }
+
+    .cash-boxes .card {
+      text-align: center;
+      padding: 18px;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    .cash-boxes .card h4 {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 10px;
+    }
+
+    .cash-boxes .card strong {
+      font-size: 20px;
+      display: block;
+    }
+
+    .cash-boxes .card.main {
+      background: #f3f6ff;
+      border: 2px solid #4f6ef7;
+    }
+
+    .cash-boxes .card.main h4 {
+      font-size: 16px;
+      font-weight: bold;
+      color: #2f3fd4;
+    }
+
+    .cash-boxes .card.main strong {
+      font-size: 26px;
+      color: #2f3fd4;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- إشعار علوي -->
+  <div id="topNotice" class="notice hidden">
+    <div class="notice__icon">!</div>
+    <div class="notice__text" id="topNoticeText"></div>
+    <button class="notice__btn" id="topNoticeClose">إغلاق</button>
+  </div>
+
+  <div class="app">
+
+    <!-- الشريط الجانبي -->
+    <aside class="sidebar">
+      <div class="sidebar__brand">
+        <div class="sidebar__title">المركز التعليمي</div>
+        <div class="sidebar__subtitle">نظام المحاسبة</div>
+      </div>
+
+      <nav class="sidebar__nav">
+        <a class="navItem navItem--active" href="#">
+          <span class="navItem__icon">💼</span>
+          <span class="navItem__label">الصندوق</span>
+        </a>
+
+        <a class='navItem' href='/meccfo/payroll'>
+          <span class="navItem__icon">👥</span>
+          <span class="navItem__label">الرواتب والأجور</span>
+        </a>
+
+        <a class='navItem' href='/meccfo/advances'>
+          <span class="navItem__icon">💳</span>
+          <span class="navItem__label">السلف / الديون</span>
+        </a>
+
+        <a class='navItem' href='/meccfo/contracts'>
+          <span class="navItem__icon">📄</span>
+          <span class="navItem__label">العقود</span>
+        </a>
+      </nav>
+
+      <div class="sidebar__footer">
+        <div class="sidebar__version">v1.0</div>
+      </div>
+    </aside>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="main">
+
+      <header class="header">
+        <div>
+          <h1 class="header__title">الصندوق</h1>
+          <p class="header__subtitle">
+            الصندوق العام = المقبوض + غير المقبوض + السلف
+          </p>
+        </div>
+
+        <div class="header__actions">
+          <button class="btn btn--ghost" id="btnRefresh">تحديث</button>
+          <button class="btn btn--primary" id="btnChargeAll">قبض كل غير المقبوض</button>
+          <button class="btn btn--primary" id="btnNewTxn">+ معاملة جديدة</button>
+        </div>
+      </header>
+
+      <!-- الصناديق -->
+      <section class="cash-boxes">
+        <div class="card main">
+          <h4>الصندوق العام</h4>
+          <strong id="boxTotal">0 ل.س</strong>
+        </div>
+
+       
+
+        <div class="card">
+          <h4>غير المقبوض</h4>
+          <strong id="boxUnpaid">0 ل.س</strong>
+        </div>
+
+        <div class="card">
+          <h4>السلف</h4>
+          <strong id="boxAdvances">0 ل.س</strong>
+        </div>
+      </section>
+
+      <!-- ملخص -->
+      <section class="cards">
+        <div class="card">
+          <div class="card__label">إجمالي الإيرادات المقبوضة</div>
+          <div class="card__value card__value--income" id="boxPaid">0 ل.س</div>
+        </div>
+
+        <div class="card">
+          <div class="card__label">إجمالي المصروفات</div>
+          <div class="card__value card__value--expense" id="sumExpenses">0 ل.س</div>
+        </div>
+
+        <div class="card">
+          <div class="card__label">الرصيد الحالي</div>
+          <div class="card__value" id="balance">0 ل.س</div>
+        </div>
+      </section>
+
+      <!-- أدوات -->
+      <section class="toolbar">
+        <input id="searchInput" class="input" placeholder="بحث..." />
+        <select id="filterType" class="select">
+          <option value="all">الكل</option>
+          <option value="income">مقبوض</option>
+          <option value="unpaid">غير مقبوض</option>
+          <option value="expense">مصروف</option>
+        </select>
+
+        <select id="filterDate" class="select">
+          <option value="all">كل الفترات</option>
+          <option value="7">7 أيام</option>
+          <option value="30">30 يوم</option>
+        </select>
+      </section>
+
+      <!-- جدول الحركات -->
+      <section class="panel">
+        <div class="panel__head">
+          <div class="panel__title">سجل الحركات</div>
+          <div class="panel__tag" id="recordsCount">0 حركة</div>
+        </div>
+
+        <table class="table">
+          <thead>
+            <tr>
+              <th>التاريخ</th>
+              <th>النوع</th>
+              <th>التصنيف</th>
+              <th>المصدر</th>
+              <th>الوصف</th>
+              <th>إجراء</th>
+              <th>المبلغ</th>
+            </tr>
+          </thead>
+          <tbody id="txnTbody"></tbody>
+        </table>
+
+        <div class="panel__foot">
+          <span id="dataStatus">جاهز</span>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- مودال إضافة مصروف -->
+<!-- مودال إضافة مصروف -->
+<div id="modalTxn" class="hidden" style="position:fixed; inset:0; display:flex; justify-content:center; align-items:center; background:rgba(0,0,0,0.4); z-index:1000;">
+  <div style="background:var(--panel); padding:20px; border-radius:var(--radius); width:360px;">
+    <h3>إضافة مصروف</h3>
+
+    <!-- تبويبات -->
+    <div class="tabs">
+      <button id="tabExpense" class="tab tab--active">مصروف</button>
+      <button id="tabInfo" class="tab">معلومات</button>
+    </div>
+
+    <!-- نموذج المصروف -->
+    <div id="expenseFormWrap">
+      <form id="expenseForm">
+        <label class="label">المبلغ</label>
+        <input id="expAmount" type="number" class="input" required>
+
+        <label class="label">المصدر</label>
+        <input id="expSource" type="text" class="input">
+
+        <label class="label">الوصف</label>
+        <input id="expDesc" type="text" class="input">
+
+        <label class="label">التاريخ</label>
+        <input id="expDate" type="date" class="input">
+
+        <div class="form__actions">
+          <button type="submit" class="btn btn--primary">حفظ</button>
+          <button type="button" id="modalCancel" data-close="true" class="btn btn--ghost">إلغاء</button>
+          <button type="button" id="modalClose" data-close="true" class="btn btn--ghost">إغلاق</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- تبويب المعلومات -->
+    <div id="infoWrap" class="hidden infoBox">
+      <p>معلومات إضافية هنا</p>
+    </div>
+  </div>
+</div>
+
+    </form>
+  </div>
+</div>
+
+
+  <script src="app.js"></script>
+
+</body>
+</html>
